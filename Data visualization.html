@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Dashboard 2026-2027</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --sidebar: #0f172a;
+            --sidebar-hover: #1e293b;
+            --ink: #0f172a;
+            --ink-soft: #64748b;
+            --line: #e2e8f0;
+            
+            --blue: #3a86ff;
+            --green: #38b000;
+            --amber: #ff007f;
+            --violet: #7000ff;
+            --orange: #f97316;
+            
+            --radius: 16px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            color: #94a3b8;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 14px; 
+            color: white; 
+        }
+
+        .brand-logo {
+            width: 44px; 
+            height: 44px; 
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 800; 
+            font-family: 'Sora', sans-serif;
+            font-size: 16px;
+        }
+
+        .nav-section-title { 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.1em; 
+            color: #475569; 
+            margin: 24px 0 12px 8px; 
+            font-weight: 700;
+        }
+
+        .nav-sub-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+
+        .nav-sub-item {
+            padding: 14px 16px; 
+            font-size: 14px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            color: #cbd5e1;
+        }
+
+        .nav-sub-item:hover, 
+        .nav-sub-item.active { 
+            color: white; 
+            background: var(--sidebar-hover); 
+        }
+
+        .nav-sub-item .dot { 
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%; 
+            display: inline-block; 
+        }
+
+        .main-content { 
+            margin-left: 280px; 
+            flex: 1; 
+            padding: 50px; 
+            max-width: 1500px; 
+            width: calc(100% - 280px); 
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+        }
+
+        .header h1 { 
+            font-family: 'Sora', sans-serif; 
+            font-size: 28px; 
+            font-weight: 700;
+        }
+
+        .session-badge { 
+            background: var(--panel); 
+            border: 1px solid var(--line); 
+            padding: 10px 24px; 
+            border-radius: 30px; 
+            font-weight: 700; 
+            font-size: 13px; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03); 
+        }
+
+        .control-panel { 
+            background: var(--panel); 
+            border-radius: var(--radius); 
+            padding: 24px; 
+            border: 1px solid var(--line); 
+            margin-bottom: 40px; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .search-container { 
+            position: relative; 
+            width: 100%; 
+        }
+
+        .search-input { 
+            width: 100%; 
+            padding: 18px 24px; 
+            border: 1px solid var(--line); 
+            border-radius: 12px; 
+            font-family: inherit; 
+            font-size: 15px; 
+            outline: none; 
+            transition: all 0.2s ease; 
+            background: #f8fafc; 
+        }
+
+        .search-input:focus { 
+            border-color: var(--blue); 
+            background: #fff; 
+            box-shadow: 0 0 0 4px rgba(58, 134, 255, 0.1);
+        }
+        
+        .search-dropdown { 
+            position: absolute; 
+            top: calc(100% + 10px); 
+            left: 0; 
+            width: 100%; 
+            background: #fff; 
+            border: 1px solid var(--line); 
+            border-radius: 12px; 
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08); 
+            max-height: 320px; 
+            overflow-y: auto; 
+            z-index: 100; 
+            display: none; 
+        }
+
+        .dropdown-item { 
+            padding: 16px 24px; 
+            cursor: pointer; 
+            border-bottom: 1px solid #f1f5f9; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: background 0.2s; 
+        }
+
+        .dropdown-item:last-child { 
+            border-bottom: none; 
+        }
+
+        .dropdown-item:hover { 
+            background: #f8fafc; 
+        }
+
+        .dropdown-item .student-meta { 
+            font-size: 13px; 
+            color: var(--ink-soft); 
+        }
+
+        .overview-view { 
+            display: block; 
+        }
+
+        .charts-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 32px; 
+            margin-bottom: 40px; 
+        }
+
+        .chart-card { 
+            background: var(--panel); 
+            border-radius: var(--radius); 
+            padding: 32px; 
+            border: 1px solid var(--line); 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02); 
+        }
+
+        .chart-card h3 { 
+            font-family: 'Sora', sans-serif; 
+            font-size: 16px; 
+            margin-bottom: 24px; 
+            color: var(--ink); 
+            font-weight: 700;
+        }
+
+        .chart-container { 
+            position: relative; 
+            height: 340px; 
+            width: 100%; 
+        }
+
+        .student-profile-view { 
+            display: none; 
+            background: var(--panel); 
+            border-radius: var(--radius); 
+            border: 1px solid var(--line); 
+            padding: 44px; 
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.02); 
+        }
+
+        .back-btn { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 10px; 
+            background: #f1f5f9; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            color: var(--ink); 
+            margin-bottom: 32px; 
+            transition: background 0.2s; 
+        }
+
+        .back-btn:hover { 
+            background: #e2e8f0; 
+        }
+
+        .profile-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            border-bottom: 1px solid var(--line); 
+            padding-bottom: 28px; 
+            margin-bottom: 40px; 
+        }
+
+        .profile-title h2 { 
+            font-family: 'Sora', sans-serif; 
+            font-size: 32px; 
+            margin-bottom: 8px; 
+            font-weight: 700;
+        }
+
+        .profile-title p { 
+            color: var(--ink-soft); 
+            font-size: 15px; 
+        }
+        
+        .metrics-summary-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 24px; 
+            margin-bottom: 40px; 
+        }
+
+        .metric-block { 
+            padding: 24px; 
+            border-radius: 14px; 
+            border: 1px solid var(--line); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            text-align: center; 
+        }
+
+        .metric-block.perf-block { 
+            background: #eff6ff; 
+            border-color: #bfdbfe; 
+        }
+
+        .metric-block.att-block { 
+            background: #f0fdf4; 
+            border-color: #bbf7d0; 
+        }
+
+        .metric-block.assign-block { 
+            background: #fef3c7; 
+            border-color: #fde68a; 
+        }
+
+        .metric-block.project-block { 
+            background: #f3e8ff; 
+            border-color: #e9d5ff; 
+        }
+
+        .metric-block .m-label { 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            font-weight: 700; 
+            color: var(--ink-soft); 
+            letter-spacing: 0.8px; 
+        }
+
+        .metric-block .m-val { 
+            font-family: 'Sora', sans-serif; 
+            font-size: 32px; 
+            font-weight: 800; 
+            margin-top: 10px; 
+        }
+
+        .metric-block.perf-block .m-val { 
+            color: var(--blue); 
+        }
+
+        .metric-block.att-block .m-val { 
+            color: var(--green); 
+        }
+
+        .metric-block.assign-block .m-val { 
+            color: var(--orange); 
+        }
+
+        .metric-block.project-block .m-val { 
+            color: var(--violet); 
+        }
+
+        .student-charts-matrix { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 32px; 
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">EA</div>
+            <div>
+                <h2 style="font-size: 16px; font-family:'Sora'; letter-spacing: 0.5px;">Edu World School</h2>
+                <span style="font-size: 11px; color: #64748b;">Analytics Engine</span>
+            </div>
+        </div>
+
+        <div>
+            <div class="nav-section-title">Class 11 (XI)</div>
+            
+            <div class="nav-sub-list">
+                <div class="nav-sub-item active" onclick="changeContext('11', 'medical', this)">
+                    <span class="dot" style="background: var(--blue);"></span> Medical
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('11', 'nonmedical', this)">
+                    <span class="dot" style="background: var(--green);"></span> Non-Med
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('11', 'commerce', this)">
+                    <span class="dot" style="background: var(--amber);"></span> Commerce
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('11', 'arts', this)">
+                    <span class="dot" style="background: var(--violet);"></span> Arts
+                </div>
+            </div>
+
+            <div class="nav-section-title" style="margin-top: 32px;">Class 12 (XII)</div>
+            
+            <div class="nav-sub-list">
+                <div class="nav-sub-item" onclick="changeContext('12', 'medical', this)">
+                    <span class="dot" style="background: var(--blue);"></span> Medical
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('12', 'nonmedical', this)">
+                    <span class="dot" style="background: var(--green);"></span> Non-Med
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('12', 'commerce', this)">
+                    <span class="dot" style="background: var(--amber);"></span> Commerce
+                </div>
+                
+                <div class="nav-sub-item" onclick="changeContext('12', 'arts', this)">
+                    <span class="dot" style="background: var(--violet);"></span> Arts
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="header">
+            <div>
+                <h1 id="viewHeading">Class 11 - Medical Stream</h1>
+                <p style="color: var(--ink-soft); margin-top: 8px; font-size: 15px;">Session Overview Data & Dynamic Profiles</p>
+            </div>
+            <div class="session-badge">Session 2026 - 2027</div>
+        </div>
+
+        <section class="control-panel">
+            <div class="search-container">
+                <input type="text" id="streamSearch" class="search-input" placeholder="Search or select a student profile from this stream..." onfocus="showDropdown()" oninput="filterDropdown()">
+                <div id="searchDropdown" class="search-dropdown"></div>
+            </div>
+        </section>
+
+        <section id="overviewView" class="overview-view">
+            <div class="charts-grid">
+                
+                <div class="chart-card" style="grid-column: span 2;">
+                    <h3>Top Academic Performers Breakdown (Bar Chart)</h3>
+                    <div class="chart-container">
+                        <canvas id="streamPerformanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Overall Class Assignment Status (Pie Chart)</h3>
+                    <div class="chart-container">
+                        <canvas id="streamAssignmentPieChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Overall Class Progress Trend (Line Graph)</h3>
+                    <div class="chart-container">
+                        <canvas id="streamProgressLineChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="studentProfileView" class="student-profile-view">
+            <button class="back-btn" onclick="closeStudentProfile()">&larr; Back to Stream Overview</button>
+            
+            <div class="profile-header">
+                <div class="profile-title">
+                    <h2 id="studentNameDisplay">Student Profile Name</h2>
+                    <p id="studentMetaDisplay">Cohort Stream Reference Configuration</p>
+                </div>
+            </div>
+
+            <div class="metrics-summary-grid">
+                
+                <div class="metric-block perf-block">
+                    <span class="m-label">Academic Score Percentage</span>
+                    <span class="m-val" id="studentPerfVal">0.0%</span>
+                </div>
+                
+                <div class="metric-block att-block">
+                    <span class="m-label">Attendance Rate</span>
+                    <span class="m-val" id="studentAttVal">0%</span>
+                </div>
+                
+                <div class="metric-block assign-block">
+                    <span class="m-label">Assignments Submitted</span>
+                    <span class="m-val" id="studentAssignVal">0%</span>
+                </div>
+                
+                <div class="metric-block project-block">
+                    <span class="m-label">Project Marks Evaluation</span>
+                    <span class="m-val" id="studentProjectVal">0%</span>
+                </div>
+
+            </div>
+
+            <div class="student-charts-matrix">
+                
+                <div class="chart-card">
+                    <h3>Subject Wise Marks Distribution Percentage</h3>
+                    <div class="chart-container">
+                        <canvas id="studentBarChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Academic vs Attendance Balance Profile</h3>
+                    <div class="chart-container">
+                        <canvas id="studentPieChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Monthly Examination Performance Trend Tracking</h3>
+                    <div class="chart-container">
+                        <canvas id="studentLineChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Assignment Deadlines Progress Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="studentDoughnutChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const classesList = ['11', '12'];
+        const streamsList = ['medical', 'nonmedical', 'commerce', 'arts'];
+        
+        const punjabiFirstNames = [
+            'Gurpreet', 'Harpreet', 'Navjot', 'Manpreet', 'Jaspreet', 'Amandeep', 'Sandeep', 'Jagdeep', 'Prabhjot', 'Sukhdeep',
+            'Balpreet', 'Arshdeep', 'Diljit', 'Ranjit', 'Paramvir', 'Sukhwinder', 'Balwinder', 'Karanveer', 'Rajveer', 'Manveer',
+            'Sukhveer', 'Gurveer', 'Harveer', 'Jaiveer', 'Amrit', 'Taranjit', 'Simranjit', 'Kamalpreet', 'Bikramjit', 'Angad',
+            'Fateh', 'Zorawar', 'Mehtab', 'Tegh', 'Sehaj', 'Ekam', 'Gurnoor', 'Jashan', 'Prabhnoor', 'Hasanpreet'
+        ];
+        
+        const punjabiLastNames = [
+            'Singh', 'Kaur', 'Dhillon', 'Grewal', 'Sandhu', 'Gill', 'Sidhu', 'Bajwa', 'Chahal', 'Cheema',
+            'Deol', 'Randhawa', 'Shergill', 'Brar', 'Sohal', 'Toor', 'Kahlon', 'Aulakh', 'Virk', 'Ghotra'
+        ];
+
+        const generalFirstNames = [
+            'Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Krishna', 'Ishaan', 'Rahul',
+            'Ananya', 'Diya', 'Aanya', 'Pihu', 'Prisha', 'Khushi', 'Ira', 'Avani', 'Myra', 'Siya'
+        ];
+
+        const generalLastNames = [
+            'Sharma', 'Verma', 'Gupta', 'Kumar', 'Joshi', 'Mehta', 'Mishra', 'Yadav', 'Patel', 'Shah'
+        ];
+
+        const studentsDatabase = [];
+        let idCounter = 1;
+
+        classesList.forEach(cls => {
+            streamsList.forEach(stream => {
+                
+                let streamBaseScore = stream === 'commerce' ? 83 : stream === 'medical' ? 80 : stream === 'nonmedical' ? 78 : 74;
+                let streamBaseAttendance = 82;
+
+                for (let count = 1; count <= 35; count++) {
+                    
+                    let fName, lName;
+                    let isPunjabi = (count % 10) < 7; 
+
+                    if (isPunjabi) {
+                        fName = punjabiFirstNames[(count + idCounter) % punjabiFirstNames.length];
+                        lName = punjabiLastNames[(count * 3) % punjabiLastNames.length];
+                        
+                        if (['Amrit', 'Navjot', 'Harpreet', 'Gurpreet', 'Manpreet', 'Jashan'].includes(fName)) {
+                            lName = (count % 2 === 0) ? 'Kaur' : 'Singh';
+                        }
+                    } else {
+                        fName = generalFirstNames[(count + idCounter) % generalFirstNames.length];
+                        lName = generalLastNames[(count * 3) % generalLastNames.length];
+                    }
+                    
+                    let nameStr = `${fName} ${lName}`;
+                    
+                    let scoreVariance = (count * 8) % 22;
+                    let attendanceVariance = (count * 5) % 16;
+
+                    let totalScore = Math.min(99, Math.max(55, (streamBaseScore - 4) + scoreVariance));
+                    let totalAttendance = Math.min(100, Math.max(65, (streamBaseAttendance - 6) + attendanceVariance));
+                    
+                    let totalAssignments = Math.min(100, Math.max(70, 80 + ((count * 3) % 21)));
+                    let totalProjectMarks = Math.min(100, Math.max(60, 75 + ((count * 7) % 25)));
+
+                    let subjects = {};
+                    
+                    if (stream === 'medical') {
+                        subjects = { 'Biology': totalScore + 3, 'Chemistry': totalScore - 1, 'Physics': totalScore - 4, 'English': totalScore + 2 };
+                    } else if (stream === 'nonmedical') {
+                        subjects = { 'Mathematics': totalScore + 4, 'Physics': totalScore - 2, 'Chemistry': totalScore - 3, 'English': totalScore + 1 };
+                    } else if (stream === 'commerce') {
+                        subjects = { 'Accountancy': totalScore + 3, 'Business Studies': totalScore + 1, 'Economics': totalScore - 2, 'English': totalScore + 2 };
+                    } else if (stream === 'arts') {
+                        subjects = { 'History': totalScore + 2, 'Political Science': totalScore + 3, 'Sociology': totalScore - 4, 'English': totalScore + 1 };
+                    }
+
+                    let monthlyTrend = [
+                        Math.min(100, totalScore - 6),
+                        Math.min(100, totalScore - 2),
+                        Math.min(100, totalScore + 1),
+                        Math.min(100, totalScore + 4)
+                    ];
+
+                    studentsDatabase.push({
+                        id: idCounter++,
+                        name: nameStr,
+                        classDesignation: cls,
+                        streamClassification: stream,
+                        overallPercentage: parseFloat(totalScore.toFixed(1)),
+                        attendancePercentage: totalAttendance,
+                        assignmentRate: totalAssignments,
+                        projectEvaluation: totalProjectMarks,
+                        subjectBreakdown: subjects,
+                        monthlyProgress: monthlyTrend
+                    });
+                }
+            });
+        });
+
+        let activeClass = '11';
+        let activeStream = 'medical';
+
+        let overviewPerfChartInstance = null;
+        let overviewAssignPieChartInstance = null;
+        let overviewProgressLineChartInstance = null;
+        
+        let studentBarChartInstance = null;
+        let studentPieChartInstance = null;
+        let studentLineChartInstance = null;
+        let studentDoughnutChartInstance = null;
+
+        const streamLabelMapping = { 
+            medical: 'Medical', 
+            nonmedical: 'Non-Medical', 
+            commerce: 'Commerce', 
+            arts: 'Arts' 
+        };
+
+        function changeContext(cls, stream, element) {
+            document.querySelectorAll('.nav-sub-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            activeClass = cls;
+            activeStream = stream;
+
+            document.getElementById('streamSearch').value = '';
+            document.getElementById('viewHeading').innerText = `Class ${cls} - ${streamLabelMapping[stream]} Stream`;
+            
+            closeStudentProfile();
+            renderStreamOverviewData();
+            buildSearchDropdown();
+        }
+
+        function getActiveCohort() {
+            return studentsDatabase.filter(s => s.classDesignation === activeClass && s.streamClassification === activeStream);
+        }
+
+        function renderStreamOverviewData() {
+            let cohort = getActiveCohort();
+            
+            let sortedByPerf = [...cohort].sort((a, b) => b.overallPercentage - a.overallPercentage);
+            let top5PerfNames = sortedByPerf.slice(0, 5).map(s => s.name);
+            let top5PerfScores = sortedByPerf.slice(0, 5).map(s => s.overallPercentage);
+
+            let totalAssignmentRateSum = 0;
+            let trendUT1Sum = 0;
+            let trendQASum = 0;
+            let trendMTSum = 0;
+            let trendUT2Sum = 0;
+
+            cohort.forEach(s => {
+                totalAssignmentRateSum += s.assignmentRate;
+                trendUT1Sum += s.monthlyProgress[0];
+                trendQASum += s.monthlyProgress[1];
+                trendMTSum += s.monthlyProgress[2];
+                trendUT2Sum += s.monthlyProgress[3];
+            });
+
+            let classAverageAssignmentRate = parseFloat((totalAssignmentRateSum / cohort.length).toFixed(1));
+            let remainingAssignmentRate = parseFloat((100 - classAverageAssignmentRate).toFixed(1));
+
+            let classAverageUT1 = parseFloat((trendUT1Sum / cohort.length).toFixed(1));
+            let classAverageQA = parseFloat((trendQASum / cohort.length).toFixed(1));
+            let classAverageMT = parseFloat((trendMTSum / cohort.length).toFixed(1));
+            let classAverageUT2 = parseFloat((trendUT2Sum / cohort.length).toFixed(1));
+            let classTimelineAverages = [classAverageUT1, classAverageQA, classAverageMT, classAverageUT2];
+
+            if (overviewPerfChartInstance) overviewPerfChartInstance.destroy();
+            if (overviewAssignPieChartInstance) overviewAssignPieChartInstance.destroy();
+            if (overviewProgressLineChartInstance) overviewProgressLineChartInstance.destroy();
+
+            let ctxPerf = document.getElementById('streamPerformanceChart').getContext('2d');
+            overviewPerfChartInstance = new Chart(ctxPerf, {
+                type: 'bar',
+                data: {
+                    labels: top5PerfNames,
+                    datasets: [{
+                        label: 'Academic Top Baseline Score (%)',
+                        data: top5PerfScores,
+                        backgroundColor: '#3a86ff',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+
+            let ctxAssignPie = document.getElementById('streamAssignmentPieChart').getContext('2d');
+            overviewAssignPieChartInstance = new Chart(ctxAssignPie, {
+                type: 'pie',
+                data: {
+                    labels: ['Submitted Assignments (%)', 'Remaining Pending (%)'],
+                    datasets: [{
+                        data: [classAverageAssignmentRate, remainingAssignmentRate],
+                        backgroundColor: ['#38b000', '#e2e8f0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            let ctxProgressLine = document.getElementById('streamProgressLineChart').getContext('2d');
+            overviewProgressLineChartInstance = new Chart(ctxProgressLine, {
+                type: 'line',
+                data: {
+                    labels: ['Unit Test 1', 'Quarterly Assessment', 'Mid-Term Exam', 'Unit Test 2'],
+                    datasets: [{
+                        label: 'Overall Class Average Progress (%)',
+                        data: classTimelineAverages,
+                        borderColor: '#7000ff',
+                        backgroundColor: 'rgba(112, 0, 255, 0.04)',
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#7000ff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+        }
+
+        function buildSearchDropdown() {
+            let cohort = getActiveCohort();
+            let dropdown = document.getElementById('searchDropdown');
+            
+            dropdown.innerHTML = cohort.map(student => `
+                <div class="dropdown-item" onclick="selectStudent(${student.id})">
+                    <span style="font-weight: 600;">${student.name}</span>
+                    <span class="student-meta">Perf: ${student.overallPercentage}% | Att: ${student.attendancePercentage}%</span>
+                </div>
+            `).join('');
+        }
+
+        function showDropdown() {
+            document.getElementById('searchDropdown').style.display = 'block';
+        }
+
+        function filterDropdown() {
+            let text = document.getElementById('streamSearch').value.toLowerCase();
+            let items = document.querySelectorAll('.dropdown-item');
+            
+            items.forEach(item => {
+                let name = item.querySelector('span').innerText.toLowerCase();
+                if (name.includes(text)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function selectStudent(id) {
+            let student = studentsDatabase.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('searchDropdown').style.display = 'none';
+            document.getElementById('overviewView').style.display = 'none';
+            
+            document.getElementById('studentNameDisplay').innerText = student.name;
+            document.getElementById('studentMetaDisplay').innerText = `Class ${student.classDesignation} Secondary Framework \u2022 ${streamLabelMapping[student.streamClassification]} Branch Setup`;
+            
+            document.getElementById('studentPerfVal').innerText = `${student.overallPercentage}%`;
+            document.getElementById('studentAttVal').innerText = `${student.attendancePercentage}%`;
+            document.getElementById('studentAssignVal').innerText = `${student.assignmentRate}%`;
+            document.getElementById('studentProjectVal').innerText = `${student.projectEvaluation}%`;
+
+            document.getElementById('studentProfileView').style.display = 'block';
+
+            renderStudentVisualizations(student);
+        }
+
+        function renderStudentVisualizations(student) {
+            let subjects = Object.keys(student.subjectBreakdown);
+            let scores = Object.values(student.subjectBreakdown);
+
+            if (studentBarChartInstance) studentBarChartInstance.destroy();
+            if (studentPieChartInstance) studentPieChartInstance.destroy();
+            if (studentLineChartInstance) studentLineChartInstance.destroy();
+            if (studentDoughnutChartInstance) studentDoughnutChartInstance.destroy();
+
+            let ctxBar = document.getElementById('studentBarChart').getContext('2d');
+            studentBarChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: subjects,
+                    datasets: [{
+                        label: 'Subject Performance Grade Percentage',
+                        data: scores,
+                        backgroundColor: ['#3a86ff', '#7000ff', '#ff007f', '#38b000'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+
+            let ctxPie = document.getElementById('studentPieChart').getContext('2d');
+            studentPieChartInstance = new Chart(ctxPie, {
+                type: 'pie',
+                data: {
+                    labels: ['Academic Performance Ratio', 'Attendance Sincerity Balance'],
+                    datasets: [{
+                        data: [student.overallPercentage, student.attendancePercentage],
+                        backgroundColor: ['#3a86ff', '#38b000']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            let ctxLine = document.getElementById('studentLineChart').getContext('2d');
+            studentLineChartInstance = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Unit Test 1', 'Quarterly Assessment', 'Mid-Term Examination', 'Unit Test 2'],
+                    datasets: [{
+                        label: 'Progressive Track Metric Evaluation Percentage',
+                        data: student.monthlyProgress,
+                        borderColor: '#7000ff',
+                        backgroundColor: 'rgba(112, 0, 255, 0.05)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#7000ff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+
+            let ctxDoughnut = document.getElementById('studentDoughnutChart').getContext('2d');
+            studentDoughnutChartInstance = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed & Approved Assignments', 'Pending Hand-ins'],
+                    datasets: [{
+                        data: [student.assignmentRate, 100 - student.assignmentRate],
+                        backgroundColor: ['#f97316', '#cbd5e1']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function closeStudentProfile() {
+            document.getElementById('studentProfileView').style.display = 'none';
+            document.getElementById('overviewView').style.display = 'block';
+            document.getElementById('streamSearch').value = '';
+        }
+
+        document.addEventListener('click', function(e) {
+            let container = document.querySelector('.search-container');
+            if (!container.contains(e.target)) {
+                document.getElementById('searchDropdown').style.display = 'none';
+            }
+        });
+
+        renderStreamOverviewData();
+        buildSearchDropdown();
+    </script>
+</body>
+</html>
